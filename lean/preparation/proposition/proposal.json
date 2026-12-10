@@ -1,0 +1,99 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For each positive integer $n$, let $a(n)$ be the number of $5\\times n$ arrays $x=(x_{i,j})$ with entries in $\\{0,1,2,3,4,5\\}$, indexed by $0\\le i<5$ and $0\\le j<n$, that satisfy all of the following conditions.",
+      "id": "array-count",
+      "lean_fragment": "abbrev HardinA233178Array (n : ℕ) := Fin 5 × Fin n → Fin 6\n\ndef hardinA233178Rank {n : ℕ} (p : Fin 5 × Fin n) : ℕ :=\n  p.1.val * n + p.2.val\n\n/-- The horizontal and two diagonal adjacencies, oriented to the right. -/\ndef hardinA233178Adjacent {n : ℕ} (p q : Fin 5 × Fin n) : Prop :=\n  q.2.val = p.2.val + 1 ∧ p.1.val ≤ q.1.val + 1 ∧ q.1.val ≤ p.1.val + 1\n\n/-- The row-major first-occurrence conditions. -/\ndef hardinA233178Ordered {n : ℕ} (x : HardinA233178Array n) : Prop :=\n  ∀ p, ((x p = 2 ∨ x p = 3 ∨ x p = 4) →\n    ∃ q, hardinA233178Rank q < hardinA233178Rank p ∧ x q = 1) ∧\n    (x p = 3 → ∃ q, hardinA233178Rank q < hardinA233178Rank p ∧ x q = 2)\n\ndef hardinA233178Legal {n : ℕ} (x : HardinA233178Array n) : Prop :=\n  (∃ j : Fin n, j.val = 0 ∧ x (0, j) = 0) ∧\n  (∀ p q, hardinA233178Adjacent p q → x p ≠ x q ∧ (x p).val + (x q).val ≠ 5) ∧\n  hardinA233178Ordered x\n\ninstance {n : ℕ} (x : HardinA233178Array n) : Decidable (hardinA233178Legal x) := by\n  unfold hardinA233178Legal hardinA233178Ordered hardinA233178Adjacent\n  infer_instance\n\ndef hardinA233178Count (n : ℕ) : ℕ :=\n  (Finset.univ.filter (fun x : HardinA233178Array n => hardinA233178Legal x)).card",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "- The top-left entry is $x_{0,0}=0$.",
+      "id": "top-left",
+      "lean_fragment": "  (∃ j : Fin n, j.val = 0 ∧ x (0, j) = 0) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "- Whenever $(i,j)$ and $(i',j+1)$ are cells and $|i-i'|\\le 1$, their entries are unequal and their sum is different from $5$.",
+      "id": "edge-compatibility",
+      "lean_fragment": "def hardinA233178Adjacent {n : ℕ} (p q : Fin 5 × Fin n) : Prop :=\n  q.2.val = p.2.val + 1 ∧ p.1.val ≤ q.1.val + 1 ∧ q.1.val ≤ p.1.val + 1\n\n/-- The row-major first-occurrence conditions. -/\ndef hardinA233178Ordered {n : ℕ} (x : HardinA233178Array n) : Prop :=\n  ∀ p, ((x p = 2 ∨ x p = 3 ∨ x p = 4) →\n    ∃ q, hardinA233178Rank q < hardinA233178Rank p ∧ x q = 1) ∧\n    (x p = 3 → ∃ q, hardinA233178Rank q < hardinA233178Rank p ∧ x q = 2)\n\ndef hardinA233178Legal {n : ℕ} (x : HardinA233178Array n) : Prop :=\n  (∃ j : Fin n, j.val = 0 ∧ x (0, j) = 0) ∧\n  (∀ p q, hardinA233178Adjacent p q → x p ≠ x q ∧ (x p).val + (x q).val ≠ 5) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "- In increasing order of $in+j$, each occurrence of $2$, $3$ or $4$ has an earlier $1$, and each occurrence of $3$ also has an earlier $2$. Values may be absent.",
+      "id": "row-major-precedence",
+      "lean_fragment": "def hardinA233178Rank {n : ℕ} (p : Fin 5 × Fin n) : ℕ :=\n  p.1.val * n + p.2.val\n\n/-- The horizontal and two diagonal adjacencies, oriented to the right. -/\ndef hardinA233178Adjacent {n : ℕ} (p q : Fin 5 × Fin n) : Prop :=\n  q.2.val = p.2.val + 1 ∧ p.1.val ≤ q.1.val + 1 ∧ q.1.val ≤ p.1.val + 1\n\n/-- The row-major first-occurrence conditions. -/\ndef hardinA233178Ordered {n : ℕ} (x : HardinA233178Array n) : Prop :=\n  ∀ p, ((x p = 2 ∨ x p = 3 ∨ x p = 4) →\n    ∃ q, hardinA233178Rank q < hardinA233178Rank p ∧ x q = 1) ∧\n    (x p = 3 → ∃ q, hardinA233178Rank q < hardinA233178Rank p ∧ x q = 2)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Does the following equality in $\\mathbb{Z}$ hold for every integer $n>11$?\n$$\n\\begin{aligned}\na(n)={}&192\\,a(n-1)+31744\\,a(n-2)\\\\\n&-3178496\\,a(n-3)-170917888\\,a(n-4)\\\\\n&+13992198144\\,a(n-5)+99857989632\\,a(n-6)\\\\\n&-17660905521152\\,a(n-7)+211106232532992\\,a(n-8)\\\\\n&+2533274790395904\\,a(n-9)-40532396646334464\\,a(n-10).\n\\end{aligned}\n$$",
+      "id": "ten-lag-integer-equality",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ n : ℕ, n > 11 →\n    (hardinA233178Count n : ℤ) =\n      192 * (hardinA233178Count (n - 1) : ℤ) + 31744 * (hardinA233178Count (n - 2) : ℤ) -\n      3178496 * (hardinA233178Count (n - 3) : ℤ) - 170917888 * (hardinA233178Count (n - 4) : ℤ) +\n      13992198144 * (hardinA233178Count (n - 5) : ℤ) + 99857989632 * (hardinA233178Count (n - 6) : ℤ) -\n      17660905521152 * (hardinA233178Count (n - 7) : ℤ) + 211106232532992 * (hardinA233178Count (n - 8) : ℤ) +\n      2533274790395904 * (hardinA233178Count (n - 9) : ℤ) - 40532396646334464 * (hardinA233178Count (n - 10) : ℤ)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-419f40d10b5dcc91b861510f6c5bf65e7e77bd16",
+  "reading": {
+    "en": {
+      "contribution": "The statement specifies the literal five-row count by a finite function type, the pinned cell, horizontal and diagonal rules, and the two row-major precedence conditions. Its Lean proposition states the full integer recurrence.",
+      "credit": "OEIS A233178 credits R. H. Hardin and dates the entry to 5 December 2013. Its FORMULA field labels the recurrence empirical. The later all-width proof is TrureTuring’s HardinA233178Recurrence.result at the cited fixed commit.",
+      "motivation": "The ten-lag recurrence determines every count at width twelve and beyond from the ten preceding counts, starting from the widths two through eleven.",
+      "statement": "For each positive integer $n$, let $a(n)$ be the number of $5\\times n$ arrays $x=(x_{i,j})$ with entries in $\\{0,1,2,3,4,5\\}$, indexed by $0\\le i<5$ and $0\\le j<n$, that satisfy all of the following conditions.\n\n- The top-left entry is $x_{0,0}=0$.\n- Whenever $(i,j)$ and $(i',j+1)$ are cells and $|i-i'|\\le 1$, their entries are unequal and their sum is different from $5$.\n- In increasing order of $in+j$, each occurrence of $2$, $3$ or $4$ has an earlier $1$, and each occurrence of $3$ also has an earlier $2$. Values may be absent.\n\nDoes the following equality in $\\mathbb{Z}$ hold for every integer $n>11$?\n$$\n\\begin{aligned}\na(n)={}&192\\,a(n-1)+31744\\,a(n-2)\\\\\n&-3178496\\,a(n-3)-170917888\\,a(n-4)\\\\\n&+13992198144\\,a(n-5)+99857989632\\,a(n-6)\\\\\n&-17660905521152\\,a(n-7)+211106232532992\\,a(n-8)\\\\\n&+2533274790395904\\,a(n-9)-40532396646334464\\,a(n-10).\n\\end{aligned}\n$$",
+      "title": "Hardin’s empirical recurrence for the five-row arrays of OEIS A233178"
+    },
+    "zh": {
+      "contribution": "Lean 用有限函数表示五行数组，逐条落实左上角固定值、三类相邻格限制与两条行优先先后条件，再陈述完整的整数递推等式。",
+      "credit": "OEIS A233178 的署名为 R. H. Hardin，条目日期为 2013 年 12 月 5 日，公式栏将递推标为经验式。覆盖全部适用宽度的后续证明见所引固定提交中的 TrureTuring 定理 HardinA233178Recurrence.result。",
+      "motivation": "若十阶递推成立，给定宽度 2 到 11 的十项计数，即可逐项确定从宽度 12 开始的全部计数。",
+      "statement": "对每个正整数 $n$，设 $a(n)$ 为满足以下全部条件的 $5\\times n$ 数组 $x=(x_{i,j})$ 的个数。数组元素取自 $\\{0,1,2,3,4,5\\}$，行下标为 $0\\le i<5$，列下标为 $0\\le j<n$。\n\n- 左上角元素为 $x_{0,0}=0$。\n- 若 $(i,j)$ 和 $(i',j+1)$ 都是数组格且 $|i-i'|\\le 1$，则这两格的值不相同，且其和不等于 $5$。\n- 按 $in+j$ 递增的行优先顺序，每个 $2$、$3$ 或 $4$ 前面都至少有一个 $1$，每个 $3$ 前面还至少有一个 $2$。允许部分数值不出现。\n\n对于每个整数 $n>11$，下列等式是否都在 $\\mathbb{Z}$ 中成立？\n$$\n\\begin{aligned}\na(n)={}&192\\,a(n-1)+31744\\,a(n-2)\\\\\n&-3178496\\,a(n-3)-170917888\\,a(n-4)\\\\\n&+13992198144\\,a(n-5)+99857989632\\,a(n-6)\\\\\n&-17660905521152\\,a(n-7)+211106232532992\\,a(n-8)\\\\\n&+2533274790395904\\,a(n-9)-40532396646334464\\,a(n-10).\n\\end{aligned}\n$$",
+      "title": "Hardin 的 OEIS A233178 五行数组经验递推猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-131854-EBE8-hardin-a233178-five-row-recurrence",
+  "review_scope": {
+    "boundary_cases": "The first width governed by the recurrence is 12, where the ten lags are widths 11 through 2. At width 1 the sole column supports the top-left constraint and there are no tested edges. Width 0 is outside the source range and the Lean anchor makes the count zero there.",
+    "correspondence": {
+      "conclusion": "The proposed target is the full signed integer equality. The ten coefficients are attached to the lags one through ten in the order in FORMULA.",
+      "correspondence": "Each source cell and color corresponds to one Fin index or value in Lean. The precedence order is strict rank i*n+j, the two row inequalities give the exact edge range, and the source and Lean use the same ten signed terms. These same definitions also expand to the fixed TrureTuring literal count.",
+      "definitions": "Lean represents an array as a function on Fin 5 × Fin n to Fin 6. It filters the finite set of all such functions by the top-left anchor, the two value tests on each of the three edge families, and the two row-major precedence implications.",
+      "hypotheses": "Widths are positive integers in the source count, and n > 11 is the recurrence hypothesis. All legal-array predicates are built into the count.",
+      "reviewer": "site-review-cf0_VkdxSYGkzfyFXgrb-ThZ2lDCV0abaIEM6LkqmRo",
+      "scope": "The archival entry gives one unbounded five-row recurrence. The finite table, worked width-two arrays and link to row five of A233174 supply context for that count. Neighboring OEIS entries give different sequences.",
+      "source_statement": "OEIS A233178 NAME gives the five-row array count, OFFSET starts at one, and FORMULA states the empirical ten-lag equality for every n > 11. These appear at archived HTML lines 131, 184 and 241."
+    },
+    "dependencies": "The target uses standard finite types and Finset definitions from Mathlib. The source predicates and count are defined in Target.lean. The candidate Solution.lean imports the separately credited theorem at a pinned TrureTuring commit.",
+    "domains": "The array function is finite at each fixed width. Its count takes values in Nat and the recurrence casts each count to Int. All widths queried in the recurrence correspond to positive source widths.",
+    "nonvacuity": "At any positive width an array with even columns filled by zero and odd columns filled by one meets all three array restrictions. The recurrence hypothesis holds at width 12 and every subsequent width.",
+    "preparer": "site-publication-419f40d10b5dcc91b861510f6c5bf65e7e77bd16",
+    "reviewer": "site-review-cf0_VkdxSYGkzfyFXgrb-ThZ2lDCV0abaIEM6LkqmRo",
+    "source_sha256": "a068a4b970cc7123f58d316b4a2df6ed55414c9c2182fbffb76494c1c7ac0a86",
+    "target_digest": "877c5c9d141cf9821afa281e80ed8406d3a3c1f242e44da2d0daa61238905435"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "R. H. Hardin"
+    ],
+    "locator": "A233178, revision 6, FORMULA (%F), the line beginning “Empirical” and ending “for n>11”. NAME (%N) gives the array rules, and OFFSET (%O) gives the starting index 1.",
+    "path": "README.md",
+    "prior_credit": "The fixed OEIS entry labels the recurrence empirical. TrureTuring’s HardinA233178Recurrence.result proves the complete recurrence for the literal array count, for every natural width n > 11, at 1161e97e2525bf5f234321685d4420c8c52f30a4.",
+    "revision": "419f40d10b5dcc91b861510f6c5bf65e7e77bd16",
+    "sha256": "a068a4b970cc7123f58d316b4a2df6ed55414c9c2182fbffb76494c1c7ac0a86"
+  },
+  "source_digest": "a068a4b970cc7123f58d316b4a2df6ed55414c9c2182fbffb76494c1c7ac0a86",
+  "sources": {
+    "README.md": {
+      "sha256": "a068a4b970cc7123f58d316b4a2df6ed55414c9c2182fbffb76494c1c7ac0a86"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nabbrev HardinA233178Array (n : ℕ) := Fin 5 × Fin n → Fin 6\n\ndef hardinA233178Rank {n : ℕ} (p : Fin 5 × Fin n) : ℕ :=\n  p.1.val * n + p.2.val\n\n/-- The horizontal and two diagonal adjacencies, oriented to the right. -/\ndef hardinA233178Adjacent {n : ℕ} (p q : Fin 5 × Fin n) : Prop :=\n  q.2.val = p.2.val + 1 ∧ p.1.val ≤ q.1.val + 1 ∧ q.1.val ≤ p.1.val + 1\n\n/-- The row-major first-occurrence conditions. -/\ndef hardinA233178Ordered {n : ℕ} (x : HardinA233178Array n) : Prop :=\n  ∀ p, ((x p = 2 ∨ x p = 3 ∨ x p = 4) →\n    ∃ q, hardinA233178Rank q < hardinA233178Rank p ∧ x q = 1) ∧\n    (x p = 3 → ∃ q, hardinA233178Rank q < hardinA233178Rank p ∧ x q = 2)\n\ndef hardinA233178Legal {n : ℕ} (x : HardinA233178Array n) : Prop :=\n  (∃ j : Fin n, j.val = 0 ∧ x (0, j) = 0) ∧\n  (∀ p q, hardinA233178Adjacent p q → x p ≠ x q ∧ (x p).val + (x q).val ≠ 5) ∧\n  hardinA233178Ordered x\n\ninstance {n : ℕ} (x : HardinA233178Array n) : Decidable (hardinA233178Legal x) := by\n  unfold hardinA233178Legal hardinA233178Ordered hardinA233178Adjacent\n  infer_instance\n\ndef hardinA233178Count (n : ℕ) : ℕ :=\n  (Finset.univ.filter (fun x : HardinA233178Array n => hardinA233178Legal x)).card\n\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, n > 11 →\n    (hardinA233178Count n : ℤ) =\n      192 * (hardinA233178Count (n - 1) : ℤ) + 31744 * (hardinA233178Count (n - 2) : ℤ) -\n      3178496 * (hardinA233178Count (n - 3) : ℤ) - 170917888 * (hardinA233178Count (n - 4) : ℤ) +\n      13992198144 * (hardinA233178Count (n - 5) : ℤ) + 99857989632 * (hardinA233178Count (n - 6) : ℤ) -\n      17660905521152 * (hardinA233178Count (n - 7) : ℤ) + 211106232532992 * (hardinA233178Count (n - 8) : ℤ) +\n      2533274790395904 * (hardinA233178Count (n - 9) : ℤ) - 40532396646334464 * (hardinA233178Count (n - 10) : ℤ)\n",
+    "state": "preparing",
+    "target_digest": "877c5c9d141cf9821afa281e80ed8406d3a3c1f242e44da2d0daa61238905435"
+  },
+  "target_id": "proposition"
+}
