@@ -1,0 +1,73 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "OEIS starts at width one. At width zero the Lean filter is empty because Fin 0 cannot supply the required column-zero witness. Every width in the recurrence is at least two.",
+      "clause": "array-count",
+      "conclusion": "The cardinality is the number a(n) of individual arrays that satisfy the stated rules. The displayed equality uses its integer cast.",
+      "definitions": "The product Fin 5 × Fin n indexes exactly five rows and n columns. The function codomain Fin 6 has the six values from zero through five, and Finset.univ enumerates the whole function type.",
+      "dependencies": "The count uses the finite function type and decidable predicates in Target.lean. Every finite array of the specified shape is represented by exactly one function on the cell set.",
+      "hypotheses": "The filter imposes the three source conditions, consisting of the anchored cell, edge compatibility, and row-major precedence. The underlying function type permits repeated and missing entries.",
+      "nonvacuity": "For every positive width, the array taking value zero in even columns and one in odd columns on every row satisfies the anchor, edge, and precedence clauses.",
+      "quantifiers": "Each positive integer width determines the finite set of arrays under consideration. The Lean function takes a natural width and is queried only at widths greater than or equal to two by the recurrence.",
+      "scope_and_credit": "OEIS NAME describes the five-row enumeration and OFFSET sets the indexing to one. The final count is taken after the explicit normalization conditions in NAME.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At width one the single column is the required witness. Width zero has no witness and occurs outside the source range.",
+      "clause": "top-left",
+      "conclusion": "The anchor accepts exactly the positive-width arrays with top-left entry zero, matching the top-left requirement in NAME.",
+      "definitions": "For positive n, Fin n has a unique column with value zero. Row 0 in Fin 5 is the first row, so x (0,j) is the top-left entry.",
+      "dependencies": "The witness and its uniqueness are consequences of the Fin n index and its natural value. The value zero at row 0 is an element of Fin 6.",
+      "hypotheses": "The anchor requires j.val = 0 and x (0,j) = 0 together. The adjacency and precedence conditions apply as additional conjuncts to the same array.",
+      "nonvacuity": "At any positive width the array with even columns zero and odd columns one supplies a witness for this conjunct and satisfies the other two source conditions.",
+      "quantifiers": "For each array in the filter, the anchor clause asks for a column j of this array whose natural index is zero.",
+      "scope_and_credit": "The leftmost cell in the first row is the one fixed by Hardin in NAME. The witnesses belong to the actual array width.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A single column has no tested edges. At width two a cell in either boundary row has only the in-range horizontal and diagonal neighbors in the other column.",
+      "clause": "edge-compatibility",
+      "conclusion": "For each tested pair the two values differ and their natural representatives sum to a number other than five, which excludes precisely the complementary value 5 minus the first entry.",
+      "definitions": "The two natural inequalities encode absolute row difference at most one. Taking both columns from Fin n enforces the horizontal boundary.",
+      "dependencies": "Each undirected source edge has one left-to-right orientation in the predicate. Inequality and the sum constraint are symmetric in the two entries.",
+      "hypotheses": "For q.2.val = p.2.val + 1 the row can stay the same or change by one, provided both cells are inside the five-row array.",
+      "nonvacuity": "The array with every row alternating between zero and one by column gives values zero and one on each tested pair. Their sum is one.",
+      "quantifiers": "The universal quantifiers range over both cells of the array. The implication tests a pair when its right-hand cell is in the next column and at row distance at most one.",
+      "scope_and_credit": "The three edge families are the horizontal, diagonal and antidiagonal adjacencies in OEIS NAME. Using Fin coordinates and a column increment gives the source grid boundaries.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A rank-zero cell cannot have an earlier witness, consistently with its value being pinned to zero. Repeated 2, 3 or 4 values can use the same earlier witness.",
+      "clause": "row-major-precedence",
+      "conclusion": "Every present 2, 3 or 4 occurs after a 1, and every present 3 occurs after a 2. Applying the rule to that preceding 2 also puts a 1 before it.",
+      "definitions": "Rank is the natural number i*n+j, so strict rank comparison gives exactly earlier position in the row-major traversal for every positive width.",
+      "dependencies": "Fixed width and the Fin bounds make all row-major ranks distinct, with the entire row preceding any later row. The two implications combine in Ordered.",
+      "hypotheses": "The implications are triggered by the indicated cell values. Values absent from the array trigger no corresponding witness obligation.",
+      "nonvacuity": "The second width-two example in the source uses no value 5 and satisfies both precedences. The fifth uses no value 3 and illustrates the conditional nature of its witness.",
+      "quantifiers": "For each cell p, an entry of 2, 3 or 4 requires an earlier witness q carrying 1. An entry of 3 also requires a witness carrying 2, with its own existential quantifier.",
+      "scope_and_credit": "Hardin supplies both row-major precedence conditions in NAME. The EXAMPLE rows include legal arrays omitting some of the six values.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The first permitted width is 12 and the lagged widths are 11 down to 2. Natural subtraction therefore gives the ordinary positive differences throughout the scope.",
+      "clause": "ten-lag-integer-equality",
+      "conclusion": "The tenth-order equality has a(n) on the left. The right-hand signed coefficient sequence in lag order is 192, 31744, -3178496, -170917888, 13992198144, 99857989632, -17660905521152, 211106232532992, 2533274790395904, -40532396646334464.",
+      "definitions": "Each expression uses the same previously defined filtered count, cast from Nat to Int before multiplication, addition or subtraction.",
+      "dependencies": "The target takes the literal array count as defined. The independent fixed TrureTuring proof transfers its signed recurrence to that same count by Finset membership extensionality.",
+      "hypotheses": "The hypothesis is the width lower bound n > 11. It puts every lag from one to ten inside the positive-width count domain.",
+      "nonvacuity": "The hypothesis is satisfied at width 12 and at every later width. The legal arrays described above exist at each width used by the formula.",
+      "quantifiers": "The target quantifies over every natural n and assumes n > 11. Those indices are exactly the integers covered by the wording in both source translations.",
+      "scope_and_credit": "OEIS FORMULA calls the equality empirical and gives it for n > 11. The TrureTuring theorem is credited for the later full-width proof.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "530e57d9d42a775fb99bc1fbb1272e271fb365c28a0a4ed85d2e465b999fe9f0",
+  "repository": "lean4human/L4H-20261210-131854-EBE8-hardin-a233178-five-row-recurrence",
+  "reviewer_operation": "site-review-cf0_VkdxSYGkzfyFXgrb-ThZ2lDCV0abaIEM6LkqmRo",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The archived OEIS NAME, OFFSET and single empirical FORMULA line were compared with the decoded English and Chinese publication payloads and the frozen Target.lean. The complete proposition consists of the finite five-row count, its top-left anchor, both adjacency restrictions along the three edge families, both row-major precedence implications, and every signed term of the integer equality for n > 11. The width-two examples confirm that some values may be absent. The table and cross-references describe this count and related sequences. The later TrureTuring proof addresses the same count and the entire width range.",
+  "source_digest": "a068a4b970cc7123f58d316b4a2df6ed55414c9c2182fbffb76494c1c7ac0a86",
+  "target_id": "proposition"
+}
